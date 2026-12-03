@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="kk" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Айдаһар шабандоздарының математикалық миссиясы</title>
+<style>
+:root{--bg:#0b1426;--card:#15223c;--ink:#eef3ff;--mute:#a9b8d6;--line:#2c3e63;--acc:#ffb547;--acc2:#5fd6c4;--sky1:#101d3d;--sky2:#28477a;--sea:#12355b;--land:#2f5d50;--rock:#45536f;--bad:#ff7b7b;--good:#6fe0a0}
+[data-theme=light]{--bg:#eaf4fb;--card:#fff;--ink:#17233b;--mute:#52627f;--line:#cfdcec;--acc:#b85c00;--acc2:#08796c;--sky1:#9fd4f7;--sky2:#e9f7ff;--sea:#6bbbe0;--land:#6fb472;--rock:#8d99ae;--bad:#c62828;--good:#137a43}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;transition:background .3s,color .3s}
+#view{flex:1;position:relative;min-height:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center}
+.slide{position:absolute;inset:0;padding:36px 48px;display:none;flex-direction:column;gap:18px;overflow:hidden}
+.slide.on{display:flex}
+.slide.on>*{animation:up .55s both}
+.slide.on>*:nth-child(2){animation-delay:.1s}.slide.on>*:nth-child(3){animation-delay:.2s}.slide.on>*:nth-child(4){animation-delay:.3s}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+h1{font-size:56px;line-height:1.12}h2{font-size:38px;line-height:1.15}h3{font-size:22px;color:var(--acc);margin-bottom:8px}
+p,li{font-size:22px;line-height:1.45}ul,ol{padding-left:26px}
+.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 22px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.head svg{width:170px;height:100px;flex:none}
+.cols{display:grid;grid-template-columns:1fr 1.05fr 1.1fr;gap:18px;flex:1;min-height:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1;min-height:0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.stack{display:flex;flex-direction:column;gap:16px;min-height:0}
+.draw{display:flex;align-items:center;justify-content:center;min-height:0}
+.draw svg{width:100%;height:100%;max-height:440px}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}
+.f>i{font-style:normal;padding:0 6px}.f>i:first-child{border-bottom:2px solid currentColor}
+.eq{font-family:Cambria,"Times New Roman",serif;font-size:25px;margin:9px 0;white-space:nowrap}
+.step{opacity:0;transform:translateX(18px);transition:.4s}.step.show{opacity:1;transform:none}
+.ans{color:var(--good);font-weight:700;font-size:23px}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible{outline:3px solid var(--acc2)}
+.btn{font-size:19px;padding:9px 18px}.btn.sel{background:var(--acc);color:var(--bg);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{font-size:20px;width:130px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.res{font-size:19px;min-height:54px;margin-top:8px}
+.hero{justify-content:flex-start;align-items:center;text-align:center}
+.hero h1{max-width:900px;position:relative;z-index:1}
+.hero p,.hero .row{position:relative;z-index:1}
+.scene{position:absolute!important;inset:0;width:100%;height:100%;z-index:0;animation:none!important}
+.author{border-bottom:2px dashed var(--acc);min-width:220px;display:inline-block;outline:none}
+.fly{animation:fly 4s ease-in-out infinite}
+@keyframes fly{50%{transform:translateY(-10px)}}
+.wing{transform-origin:92px 62px;animation:flap 1.2s ease-in-out infinite}
+@keyframes flap{50%{transform:scaleY(.45)}}
+.cloud{animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(90px)}}
+.tri path.o{stroke-dasharray:2200;stroke-dashoffset:2200}
+.on .tri path.o{animation:line 1.6s .3s forwards}
+@keyframes line{to{stroke-dashoffset:0}}
+.tri text{font-size:21px;fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:5px}
+nav{flex:none;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+nav button{min-width:38px;height:38px;padding:0 10px}
+#nums{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+#nums .sel{background:var(--acc);color:var(--bg);font-weight:700}
+#list{position:absolute;inset:0;background:var(--bg);display:none;padding:12px;z-index:5;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(6,1fr);grid-auto-flow:column;gap:8px}
+#list.open{display:grid}
+#list button{text-align:left;padding:4px 12px;font-size:clamp(11px,1.8vw,17px);overflow:hidden}
+#bar{height:3px;background:var(--acc);width:0;transition:width .3s;flex:none}
+/* тік экран */
+.tall #stage{width:720px;height:1280px}
+.tall .slide{padding:28px;gap:14px}
+.tall h1{font-size:48px}.tall h2{font-size:32px}
+.tall .head svg{width:120px;height:72px}
+.tall .cols{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}
+.tall .cols>.draw{grid-column:1/-1;grid-row:1;height:430px}
+.tall .two,.tall .three{grid-template-columns:1fr;flex:none}
+.tall .cols .eq{font-size:21px}.tall .cols p,.tall .cols li{font-size:20px}
+.tall .compact p,.tall .compact li{font-size:19px}
+@media(max-width:700px){nav button{min-width:32px;height:34px;padding:0 6px}#nums{order:-1;width:100%}#list{grid-template-columns:1fr;grid-template-rows:repeat(12,1fr)}}
+.slide>.pet{position:absolute;width:330px;height:198px;bottom:200px;left:70px}.slide>.pet.p2{left:auto;right:80px;width:220px;height:132px;bottom:260px}
+.tall .slide>.pet{bottom:470px;left:40px}.tall .slide>.pet.p2{left:auto;right:40px;bottom:640px}
+.slide[data-t="Теориялық қару-жарақ"] .card{padding:14px 20px}.slide[data-t="Теориялық қару-жарақ"] p,.slide[data-t="Теориялық қару-жарақ"] li{font-size:20px}.slide[data-t="Теориялық қару-жарақ"] .eq{margin:2px 0}
+@media(max-width:700px){#nums{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}#nums button{min-width:0;padding:0;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.tri path.o{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main id="view">
+<div id="stage">
+
+<section class="slide hero" data-t="Титулдық бет">
+<svg class="scene" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#island"/></svg>
+<svg class="pet p1" viewBox="0 0 200 120" aria-hidden="true"><g class="fly"><use href="#dragon" width="200" height="120"/></g></svg>
+<svg class="pet p2" viewBox="0 0 200 120" aria-hidden="true"><g class="fly" style="animation-delay:-2s"><use href="#dragon2" width="200" height="120"/></g></svg>
+<h1 style="margin-top:20px">Айдаһар шабандоздарының математикалық миссиясы</h1>
+<p>Синустар теоремасы: қолданбалы есептер</p>
+<p>Автор: <span class="author" contenteditable="true" id="author" aria-label="Автордың аты-жөні"></span></p>
+<div class="row"><button class="btn sel" data-go="1">Миссияны бастау →</button></div>
+</section>
+
+<section class="slide" data-t="Миссияның мақсаты">
+<div class="head"><h2>Миссияның мақсаты</h2><svg viewBox="0 0 200 120"><g class="fly"><use href="#dragon" width="200" height="120"/></g></svg></div>
+<div class="card"><h3>Оқу мақсаты 9.1.3.10</h3><p>Синустар және косинустар теоремаларын үшбұрыштарды шешуде және қолданбалы есептерді шығаруда қолдану.</p></div>
+<div class="three">
+<div class="card"><h3>🧭 Түсіну</h3><p>Қабырға мен оған қарсы жатқан бұрыштың байланысын көру.</p></div>
+<div class="card"><h3>📐 Есептеу</h3><p>Белгісіз қашықтықтар мен бұрыштарды синустар теоремасымен анықтау.</p></div>
+<div class="card"><h3>🔥 Қолдану</h3><p>Өмірлік жағдайдың сызбасын салып, жауапты тексеру.</p></div>
+</div>
+<p class="mute">Бүгінгі бағытымыз: синустар теоремасын практикалық есептерде қолдану. Алда 5 миссия күтіп тұр.</p>
+</section>
+
+<section class="slide" data-t="Теориялық қару-жарақ">
+<div class="head"><h2>Теориялық қару-жарақ</h2><svg viewBox="0 0 200 120"><g class="fly"><use href="#rider" x="40" width="120" height="120"/></g></svg></div>
+<div class="two">
+<div class="stack">
+<div class="card"><h3>Синустар теоремасы</h3><p>Үшбұрыштың қабырғалары қарсы жатқан бұрыштардың синустарына пропорционал.</p>
+<div class="eq" style="font-size:34px;text-align:center"><span class="f"><i>a</i><i>sin A</i></span>=<span class="f"><i>b</i><i>sin B</i></span>=<span class="f"><i>c</i><i>sin C</i></span>= 2R</div>
+<p class="mute">a, b, c — A, B, C бұрыштарына қарсы қабырғалар; R — сырттай сызылған шеңбердің радиусы.</p></div>
+<div class="card"><h3>Қашан қолданамыз?</h3><ul><li>Екі бұрыш пен бір қабырға берілсе.</li><li>Екі қабырға мен біреуіне қарсы бұрыш берілсе (екі шешім болуы мүмкін).</li></ul><p>A + B + C = 180°. Үлкен бұрышқа қарсы үлкен қабырға жатады.</p></div>
+</div>
+<div class="card draw" data-tri='{"A":55,"B":65,"l":["A","B","C"],"s":["a","b","c"],"g":["A","B","C"]}'></div>
+</div>
+</section>
+
+<section class="slide" data-t="№1. Белгісіз бұрыш">
+<div class="head"><div><h2>№1 есеп. Белгісіз бұрышты табу</h2><p class="mute">Мектептік классикалық есеп үлгісі: екіұшты жағдай</p></div><svg viewBox="0 0 200 120"><g class="fly"><use href="#dragon2" width="200" height="120"/></g></svg></div>
+<div class="cols">
+<div class="stack"><div class="card"><h3>Оқиға</h3><p>Шабандоз Арман A мұнарасынан ұшпақ. Картада екі қону орны болуы мүмкін екенін байқады.</p></div>
+<div class="card"><h3>Берілгені</h3><p>∠A = 30°<br>AC = 2<br>BC = √2<br><b>Табу керек: ∠B</b></p></div></div>
+<div class="card draw" id="amb"></div>
+<div class="card"><h3>Шешуі</h3>
+<div class="step eq"><span class="f"><i>sin B</i><i>AC</i></span>=<span class="f"><i>sin A</i><i>BC</i></span></div>
+<div class="step eq"><span class="f"><i>sin B</i><i>2</i></span>=<span class="f"><i>sin 30°</i><i>√2</i></span></div>
+<div class="step eq">sin B = <span class="f"><i>√2</i><i>2</i></span></div>
+<p class="step">B₁ = 45°, C₁ = 105°<br>B₂ = 135°, C₂ = 15°</p>
+<p class="step">Екеуінде де A + B &lt; 180°, сондықтан екі үшбұрыш та бар.</p>
+<p class="step ans">Жауабы: 45° немесе 135°</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="№2. Айдаһардың ұшу қашықтығы">
+<div class="head"><h2>№2 есеп. Айдаһардың ұшу қашықтығы</h2><svg viewBox="0 0 200 120"><g class="fly"><use href="#dragon" width="200" height="120"/></g></svg></div>
+<div class="cols">
+<div class="stack"><div class="card"><h3>Оқиға</h3><p>A және B бақылау нүктелерінен C шыңында отырған айдаһар көрінді. B нүктесінен оған дейін қанша?</p></div>
+<div class="card"><h3>Берілгені</h3><p>AB = 10 км<br>∠A = 45°<br>∠B = 60°<br><b>Табу керек: BC = x</b></p></div></div>
+<div class="card draw" data-tri='{"A":45,"B":60,"l":["A","B","C 🐉"],"s":["x = ?","","10 км"],"g":["45°","60°",""]}'></div>
+<div class="card"><h3>Шешуі</h3>
+<p class="step">∠C = 180° − 45° − 60° = 75°</p>
+<div class="step eq"><span class="f"><i>x</i><i>sin 45°</i></span>=<span class="f"><i>10</i><i>sin 75°</i></span></div>
+<div class="step eq">x = <span class="f"><i>10 · sin 45°</i><i>sin 75°</i></span></div>
+<div class="step eq">x ≈ <span class="f"><i>10 · 0,7071</i><i>0,9659</i></span></div>
+<p class="step ans">Жауабы: ≈ 7,32 км</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="№3. Жасырын арал">
+<div class="head"><h2>№3 есеп. Жасырын аралға дейінгі қашықтық</h2><svg viewBox="0 0 1280 720"><use href="#island"/></svg></div>
+<div class="cols">
+<div class="stack"><div class="card"><h3>Оқиға</h3><p>Шабандоздар A кемесінен жасырын аралды көрді. B шамшырағы мен C аралы белгіленген. A мен C арасы қанша?</p></div>
+<div class="card"><h3>Берілгені</h3><p>a = BC = 15 км<br>∠A = 50°<br>∠B = 65°<br><b>Табу керек: b = AC</b></p></div></div>
+<div class="card draw" data-tri='{"A":50,"B":65,"l":["A ⛵","B","C 🏝️"],"s":["15 км","b = ?",""],"g":["50°","65°",""]}'></div>
+<div class="card"><h3>Шешуі</h3>
+<p class="step">∠C = 180° − 50° − 65° = 65°</p>
+<div class="step eq"><span class="f"><i>b</i><i>sin B</i></span>=<span class="f"><i>a</i><i>sin A</i></span></div>
+<div class="step eq">b = <span class="f"><i>15 · sin 65°</i><i>sin 50°</i></span></div>
+<p class="step">∠B = ∠C, демек үшбұрыш теңбүйірлі: c = b.</p>
+<p class="step ans">Жауабы: ≈ 17,75 км</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="№4. Екі шабандоз">
+<div class="head"><h2>№4 есеп. Екі шабандоздың арақашықтығы</h2><svg viewBox="0 0 260 120"><g class="fly"><use href="#dragon" width="150" height="90"/></g><g class="fly" style="animation-delay:-2s"><use href="#dragon2" x="120" y="30" width="140" height="84"/></g></svg></div>
+<div class="cols">
+<div class="stack"><div class="card"><h3>Оқиға</h3><p>A және C нүктелерінде екі шабандоз ұшып жүр, B — бақылау мұнарасы. Шабандоздардың арасы қанша?</p></div>
+<div class="card"><h3>Берілгені</h3><p>a = BC = 20 км<br>∠A = 35°<br>∠B = 80°<br><b>Табу керек: b = AC</b></p></div></div>
+<div class="card draw" data-tri='{"A":35,"B":80,"l":["A 🐉","B 🗼","C 🐉"],"s":["20 км","b = ?",""],"g":["35°","80°",""]}'></div>
+<div class="card"><h3>Шешуі</h3>
+<p class="step">∠C = 180° − 35° − 80° = 65°</p>
+<p class="step">b қабырғасы ∠B-ға, a қабырғасы ∠A-ға қарсы жатыр.</p>
+<div class="step eq">b = <span class="f"><i>20 · sin 80°</i><i>sin 35°</i></span></div>
+<div class="step eq">b ≈ <span class="f"><i>20 · 0,9848</i><i>0,5736</i></span></div>
+<p class="step ans">Жауабы: ≈ 34,34 км</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="№5. Беркті қорғау жүйесі">
+<div class="head"><h2>№5 есеп. Беркті қорғау жүйесі</h2><svg viewBox="0 0 200 120"><g class="fly"><use href="#rider" x="40" width="120" height="120"/></g></svg></div>
+<div class="cols">
+<div class="stack"><div class="card"><h3>Оқиға</h3><p>A, B күзет мұнаралары және C дабыл шамы Берк аралын қорғайды. Барлық элементтерді анықтаңдар.</p></div>
+<div class="card"><h3>Берілгені</h3><p>c = AB = 25 км<br>∠A = 48°<br>∠B = 72°<br><b>Табу керек: ∠C, a, b</b></p></div></div>
+<div class="card draw" data-tri='{"A":48,"B":72,"l":["A 🗼","B 🗼","C 🔥"],"s":["a = ?","b = ?","25 км"],"g":["48°","72°",""]}'></div>
+<div class="card"><h3>Шешуі</h3>
+<p class="step">∠C = 180° − 48° − 72° = 60°</p>
+<div class="step eq">a = <span class="f"><i>25 · sin 48°</i><i>sin 60°</i></span>≈ 21,45</div>
+<div class="step eq">b = <span class="f"><i>25 · sin 72°</i><i>sin 60°</i></span>≈ 27,45</div>
+<p class="step">Тексеру: C &gt; A болғандықтан, c &gt; a.</p>
+<p class="step ans">Жауабы: ∠C = 60°, a ≈ 21,45 км, b ≈ 27,45 км</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="Өмірдегі қолданысы">
+<div class="head"><h2>Синустар теоремасы өмірде</h2><svg viewBox="0 0 200 120"><g class="fly"><use href="#dragon2" width="200" height="120"/></g></svg></div>
+<div class="row" id="tabs"></div>
+<div class="two"><div class="card"><h3 id="useT"></h3><p id="useP"></p></div><div class="card draw" id="useD"></div></div>
+</section>
+
+<section class="slide compact" data-t="Деңгейлік тапсырмалар">
+<div class="head"><div><h2>Деңгейлік тапсырмалар</h2><p class="mute">Өзің шығар да, жауабыңды тексер (жүздікке дейін дөңгелекте).</p></div><svg viewBox="0 0 200 120"><g class="fly"><use href="#rider" x="40" width="120" height="120"/></g></svg></div>
+<div class="three">
+<div class="card task" data-a="30" data-h="sin B = 5 · sin 45° / (5√2) = 0,5. B = 150° мүмкін емес."><h3>А деңгейі: бұрыш</h3><p>a = 5√2, b = 5, ∠A = 45°. ∠B-ны тап (градуспен).</p></div>
+<div class="card task" data-a="11.31" data-h="b = 8 · sin 45° / sin 30° = 8√2."><h3>В деңгейі: қабырға</h3><p>a = 8 см, ∠A = 30°, ∠B = 45°. b қабырғасын тап (см).</p></div>
+<div class="card task" data-a="10.61" data-h="∠C = 60°. AC = 12 · sin 50° / sin 60°."><h3>С деңгейі: миссия</h3><p>A, B мұнараларының арасы 12 км. C айдаһары үшін ∠A = 70°, ∠B = 50°. AC қашықтығы неше км?</p></div>
+</div>
+</section>
+
+<section class="slide compact" data-t="Математикалық қорытынды">
+<div class="head"><h2>Математикалық қорытынды</h2><svg viewBox="0 0 200 120"><g class="fly"><use href="#dragon" width="200" height="120"/></g></svg></div>
+<p>Тиімділігі: жетуге болмайтын нүктеге дейінгі қашықтықты бір кесінді мен екі бұрыш арқылы табамыз.</p>
+<div class="three">
+<div class="card"><h3>Алгоритм</h3><ol><li>Сызба сал.</li><li>Берілгенін белгіле.</li><li>Үшінші бұрышты тап.</li><li>Қарсы жатқан жұптарды теңестір.</li><li>Есепте, бірлігін жаз.</li><li>Жауапты тексер.</li></ol></div>
+<div class="card"><h3>Жиі қателер</h3><ul><li>Қабырғаны қарсы емес бұрышпен жұптау.</li><li>Екінші бұрышты (180° − B) ұмыту.</li><li>Калькуляторды радиан режимінде қалдыру.</li><li>Ерте дөңгелектеу.</li></ul></div>
+<div class="card"><h3>Рефлексия</h3><p>Бүгін өзіңді қалай бағалайсың?</p><div class="stack" style="margin-top:10px"><button class="btn mood" data-m="Керемет! Енді досыңа түсіндіріп көр.">🚀 Толық түсіндім</button><button class="btn mood" data-m="Жақсы! №1 есепті қайта қарап шық.">🙂 Сұрағым бар</button><button class="btn mood" data-m="Ештеңе етпейді! Теориядан қайта бастайық.">🤔 Көмек керек</button></div><p id="mood" class="ans"></p></div>
+</div>
+</section>
+
+<section class="slide compact" data-t="Миссия аяқталды!">
+<div class="head"><div><h2>Миссия аяқталды! 🎉</h2><p style="color:var(--acc);font-size:30px;font-weight:700">«Білім — ең сенімді қанат!»</p></div><svg viewBox="0 0 200 120"><g class="fly"><use href="#dragon" width="200" height="120"/></g></svg></div>
+<p>Қорытынды: синустар теоремасы үшбұрышты шешуге және нақты қашықтықты есептеуге көмектеседі.</p>
+<div class="card"><h3>Пайдаланылған әдебиеттер</h3><ol>
+<li>Әбілқасымова А. және т.б. «Алгебра», 9-сынып. «Мектеп», 2019 (тригонометриялық алғышарттар).</li>
+<li>Смирнов В., Туяков Е. «Геометрия», 9-сынып. Бейімдеген Г. Нұрпейісова. «Мектеп», 2022.</li>
+<li>Шыныбеков Ә. Геометрия материалдары, 9-сынып.</li>
+<li>Геометрия пәнінің оқу бағдарламасы, 9.1.3.7 және 9.1.3.10 оқу мақсаттары.</li>
+<li>Тақырыптық шабыт: DreamWorks Animation, How to Train Your Dragon.</li></ol></div>
+<h2 style="text-align:center">Назарларыңызға рақмет!</h2>
+</section>
+</div>
+<div id="list"></div>
+</main>
+<nav aria-label="Слайдтар мәзірі">
+<button id="menu">☰ Мәзір</button><button id="prev" aria-label="Артқа">←</button>
+<div id="nums"></div>
+<button id="next" aria-label="Алға">→</button><button id="theme"></button><button id="full" aria-label="Толық экран">⛶</button>
+</nav>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="dragon" viewBox="0 0 200 120">
+<path d="M70 72Q35 100 8 70Q30 82 66 58Z" fill="#2a9d8f"/><path d="M8 70l-6-18 20 12z" fill="#f4a261"/>
+<path class="wing" d="M92 62Q70 5 28 8Q48 22 46 38Q62 32 66 50Q80 46 92 62Z" fill="#e76f51"/>
+<ellipse cx="97" cy="72" rx="40" ry="22" fill="#2a9d8f"/><ellipse cx="102" cy="82" rx="28" ry="10" fill="#e9d8a6"/>
+<path d="M120 62Q135 35 158 36L168 55Q148 55 132 80Z" fill="#2a9d8f"/><ellipse cx="166" cy="45" rx="24" ry="17" fill="#2a9d8f"/>
+<path d="M156 31l-8-20 19 17zM172 29l5-19 7 24z" fill="#f4a261"/><circle cx="170" cy="40" r="5" fill="#fff"/><circle cx="172" cy="40" r="2.6" fill="#222"/><path d="M170 54q10 4 18-4" stroke="#14524a" stroke-width="2" fill="none"/>
+<path d="M82 90l-6 14h12zM112 90l2 14h10z" fill="#21867a"/>
+<circle cx="103" cy="38" r="9" fill="#f1c27d"/><path d="M93 36q10-18 21 0z" fill="#8d99ae"/><path d="M95 47h17l4 14H91z" fill="#6a4c93"/>
+<path class="wing" d="M92 64Q90 12 52 2Q66 24 60 40Q76 38 78 54Z" fill="#f4a261" opacity=".85"/>
+</symbol>
+<symbol id="dragon2" viewBox="0 0 200 120">
+<path d="M70 70Q40 55 10 85Q40 75 70 84Z" fill="#7b5ea7"/>
+<path class="wing" d="M95 65Q80 8 35 15L55 32L50 48L72 45L75 60Z" fill="#f2cc8f"/>
+<ellipse cx="102" cy="75" rx="38" ry="21" fill="#7b5ea7"/><circle cx="148" cy="55" r="23" fill="#7b5ea7"/><ellipse cx="170" cy="63" rx="17" ry="11" fill="#9d84c4"/>
+<path d="M135 37l-4-20 17 15zM153 33l10-17 1 22z" fill="#f2cc8f"/><circle cx="153" cy="49" r="6" fill="#fff"/><circle cx="155" cy="50" r="3" fill="#222"/><circle cx="178" cy="59" r="2" fill="#3d2b56"/>
+<path d="M88 92v14h12zM116 92v14h12z" fill="#5d4385"/>
+</symbol>
+<symbol id="rider" viewBox="0 0 100 100">
+<path d="M30 95l6-42h28l6 42z" fill="#386641"/><circle cx="50" cy="35" r="18" fill="#f1c27d"/><path d="M31 33Q35 6 50 12Q70 8 69 33Q55 20 31 33Z" fill="#bc4b25"/>
+<circle cx="43" cy="37" r="2.5" fill="#222"/><circle cx="57" cy="37" r="2.5" fill="#222"/><path d="M43 45q7 6 14 0" stroke="#7a3b20" stroke-width="2" fill="none"/>
+<path d="M62 62l20-14" stroke="#f1c27d" stroke-width="7" stroke-linecap="round"/><path d="M70 30l26 8-10 28-26-8z" fill="#e9d8a6"/><path d="M70 52l8-12 10 15z" fill="none" stroke="#6b4f2a" stroke-width="2"/>
+</symbol>
+<symbol id="island" viewBox="0 0 1280 720">
+<g class="cloud" fill="#fff" opacity=".18"><ellipse cx="230" cy="130" rx="110" ry="28"/><ellipse cx="290" cy="110" rx="60" ry="32"/><ellipse cx="960" cy="180" rx="130" ry="25"/></g>
+<path d="M0 600Q320 575 640 600T1280 600V720H0Z" style="fill:var(--sea)"/>
+<path d="M330 620L430 535L500 560L565 455L610 520L690 430L760 545L850 520L955 620Z" style="fill:var(--rock)"/>
+<path d="M330 620Q460 560 600 590T955 620Z" style="fill:var(--land)"/>
+<g fill="#b5653b"><path d="M470 590v-35l25-22 25 22v35zM755 590v-35l25-22 25 22v35z"/><path d="M620 585v-80h36v80z"/></g><path d="M610 505l28-35 28 35z" fill="#e76f51"/><circle cx="638" cy="530" r="7" fill="#ffd166"/>
+<path d="M0 665Q160 640 320 665T640 665T960 665T1280 665V720H0Z" style="fill:var(--sea)" opacity=".8"/>
+</symbol>
+</svg>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rad=d=>d*Math.PI/180;
+const T=(x,y,t,c='middle')=>t?`<text x="${x}" y="${y}" text-anchor="${c}" dominant-baseline="middle">${t}</text>`:'';
+/* Бұрыштары бойынша масштабқа сай сызба */
+function tri(o){
+  const C=180-o.A-o.B,c=Math.sin(rad(C)),b=Math.sin(rad(o.B));
+  const P=[[0,0],[c,0],[b*Math.cos(rad(o.A)),b*Math.sin(rad(o.A))]];
+  const xs=P.map(p=>p[0]),w=Math.max(...xs)-Math.min(...xs),h=P[2][1],k=Math.min(300/w,270/h);
+  const Q=P.map(p=>[200+(p[0]-Math.min(...xs)-w/2)*k,190-(p[1]-h/2)*k]);
+  const G=[0,1].map(i=>(Q[0][i]+Q[1][i]+Q[2][i])/3);
+  const away=(p,d)=>{const v=[p[0]-G[0],p[1]-G[1]],n=Math.hypot(...v);return[p[0]+v[0]/n*d,p[1]+v[1]/n*d]};
+  let s=`<svg class="tri" viewBox="0 0 400 380" role="img" aria-label="ABC үшбұрышының сызбасы"><path class="o" d="M${Q[0]}L${Q[1]}L${Q[2]}Z" fill="color-mix(in srgb,var(--acc2) 16%,transparent)" stroke="var(--acc2)" stroke-width="4" stroke-linejoin="round"/>`;
+  Q.forEach((p,i)=>{
+    s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--acc)"/>`+T(...away(p,30),o.l[i]);
+    const v=[G[0]-p[0],G[1]-p[1]],n=Math.hypot(...v);
+    s+=T(p[0]+v[0]/n*44,p[1]+v[1]/n*44,o.g[i]);
+    const m=[(Q[(i+1)%3][0]+Q[(i+2)%3][0])/2,(Q[(i+1)%3][1]+Q[(i+2)%3][1])/2];
+    s+=T(...away(m,28),o.s[i]);
+  });
+  return s+'</svg>';
+}
+$$('[data-tri]').forEach(e=>e.innerHTML=tri(JSON.parse(e.dataset.tri)));
+/* №1: екі үшбұрыш. AC=2, A=30°, AB=√3±1 */
+(()=>{const k=125,A=[30,260],C=[A[0]+2*k*Math.cos(rad(30)),A[1]-2*k*Math.sin(rad(30))],B1=[A[0]+(Math.sqrt(3)+1)*k,260],B2=[A[0]+(Math.sqrt(3)-1)*k,260];
+$('#amb').innerHTML=`<svg class="tri" viewBox="0 0 400 320" role="img" aria-label="Екі мүмкін үшбұрыш"><path class="o" d="M${A}L${B1}L${C}Z" fill="none" stroke="var(--acc2)" stroke-width="4"/><path d="M${C}L${B2}" stroke="var(--acc)" stroke-width="4" stroke-dasharray="9 7"/>${T(18,278,'A')}${T(C[0],C[1]-20,'C')}${T(B1[0],284,'B₁')}${T(B2[0],284,'B₂')}${T(96,244,'30°')}${T(110,175,'2')}${T(326,190,'√2')}${T(190,205,'√2')}</svg>`})();
+
+/* Қолданысы */
+const uses=[
+['Геодезия','Өзеннің арғы жағындағы C нүктесіне дейін: осы жағада AB базисін және ∠A, ∠B бұрыштарын өлшейміз. AC = AB · sin B / sin C.',{A:70,B:55,l:['A','B','C 🌳'],s:['','?','AB'],g:['∠A','∠B','']}],
+['Навигация','Кемеден жағадағы шамшырақ екі нүктеден бақыланады. Жүрілген жол AB белгілі болса, шамшыраққа дейінгі қашықтық табылады.',{A:40,B:105,l:['A ⛵','B ⛵','C 🗼'],s:['?','','жүрілген жол'],g:['∠A','∠B','']}],
+['Авиация','Екі жер станциясы ұшақты көру бұрышын өлшейді. Станциялар арасы арқылы ұшаққа дейінгі қашықтық есептеледі.',{A:50,B:65,l:['A 📡','B 📡','C ✈️'],s:['?','?','d'],g:['∠A','∠B','']}],
+['Құрылыс','Көпір салғанда екінші тіректің орнына тікелей жету мүмкін болмаса, оның ұзындығы жағадағы өлшемдерден табылады.',{A:90,B:48,l:['A','B','C'],s:['','көпір = ?','AB'],g:['90°','∠B','']}],
+['Құтқару','Екі пост дабыл сигналының бағытын анықтайды. Бағыттардың қиылысы зардап шеккеннің орнын көрсетеді.',{A:60,B:45,l:['1-пост','2-пост','SOS'],s:['?','?','d'],g:['α','β','']}]];
+function use(i){$('#useT').textContent=uses[i][0];$('#useP').textContent=uses[i][1];$('#useD').innerHTML=tri(uses[i][2]);$$('#tabs button').forEach((b,j)=>b.classList.toggle('sel',i==j))}
+uses.forEach((u,i)=>{const b=document.createElement('button');b.className='btn';b.textContent=u[0];b.onclick=()=>use(i);$('#tabs').append(b)});use(0);
+
+/* Тапсырмаларды тексеру */
+$$('.task').forEach(t=>{
+  t.insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><input inputmode="decimal" placeholder="Жауабың" aria-label="Жауабың"><button class="btn">Тексеру</button><button class="btn">Кеңес</button></div><p class="res" aria-live="polite"></p>');
+  const [ok,hint]=t.querySelectorAll('button'),i=t.querySelector('input'),r=t.querySelector('.res');
+  ok.onclick=()=>{const v=parseFloat(i.value.replace(',','.')),good=Math.abs(v-t.dataset.a)<=.02;r.textContent=isNaN(v)?'Алдымен санды жаз.':good?'✅ Дұрыс! Миссия орындалды.':'❌ Қайта есептеп көр.';r.style.color=good?'var(--good)':'var(--bad)'};
+  hint.onclick=()=>{r.textContent=t.dataset.h;r.style.color='var(--mute)'};
+  i.onkeydown=e=>{if(e.key==='Enter')ok.click()};
+});
+$$('.mood').forEach(b=>b.onclick=()=>$('#mood').textContent=b.dataset.m);
+
+/* Қадамдап шешу */
+$$('.slide').forEach(s=>{const st=[...s.querySelectorAll('.step')];if(!st.length)return;
+  const row=document.createElement('div');row.className='row';row.style.marginTop='10px';
+  row.innerHTML='<button class="btn sel">Келесі қадам</button><button class="btn">Түгел</button>';st[0].parentNode.append(row);
+  const [n,all]=row.children;
+  n.onclick=()=>{const x=st.find(e=>!e.classList.contains('show'));if(x)x.classList.add('show');else st.forEach(e=>e.classList.remove('show'))};
+  all.onclick=()=>st.forEach(e=>e.classList.add('show'));
+});
+
+/* Навигация */
+const slides=$$('.slide');let cur=0;
+slides.forEach((s,i)=>{
+  const n=document.createElement('button');n.textContent=i+1;n.title=s.dataset.t;n.onclick=()=>go(i);$('#nums').append(n);
+  const l=document.createElement('button');l.textContent=(i+1)+'. '+s.dataset.t;l.onclick=()=>go(i);$('#list').append(l);
+});
+function go(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,j)=>s.classList.toggle('on',j==cur));
+  [...$('#nums').children].forEach((b,j)=>b.classList.toggle('sel',j==cur));
+  $('#bar').style.width=(cur+1)/slides.length*100+'%';$('#list').classList.remove('open');
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+}
+$$('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);$('#menu').onclick=()=>$('#list').classList.toggle('open');
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+addEventListener('keydown',e=>{if(e.target.matches('input,[contenteditable]'))return;if(['ArrowRight','PageDown'].includes(e.key))go(cur+1);if(['ArrowLeft','PageUp'].includes(e.key))go(cur-1);if(e.key==='Escape')$('#list').classList.remove('open')});
+let sx=null,sy;$('#view').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('#view').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sx=null});
+
+/* Light / Dark */
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+function theme(t){document.documentElement.dataset.theme=t;$('#theme').textContent=t==='dark'?'☀️ Light':'🌙 Dark';store('theme',t)}
+$('#theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+theme(store('theme')||'dark');
+$('#author').textContent=store('author')||'';$('#author').oninput=e=>store('author',e.target.textContent);
+
+/* Экранға сыйғызу: скролл болмайды */
+function fit(){const v=$('#view'),tall=v.clientWidth<v.clientHeight*.9;document.body.classList.toggle('tall',tall);
+  const w=tall?720:1280,h=tall?1280:720;$('#stage').style.transform=`translate(-50%,-50%) scale(${Math.min(v.clientWidth/w,v.clientHeight/h)})`}
+addEventListener('resize',fit);new ResizeObserver(fit).observe($('#view'));fit();
+go((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>
